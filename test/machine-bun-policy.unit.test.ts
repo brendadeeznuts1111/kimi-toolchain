@@ -9,7 +9,7 @@ import {
 } from "../src/lib/machine-bun-policy.ts";
 import { signJwt, verifyJwt } from "../src/lib/jwt.ts";
 import { makeDir, writeText } from "../src/lib/bun-io.ts";
-import { testTempDir, withEnv } from "./helpers.ts";
+import { cleanupPath, testTempDir, withEnv } from "./helpers.ts";
 
 const POLICY_LAYER_SECRET = "machine-bun-policy-mock-clock-secret";
 
@@ -156,38 +156,54 @@ describe("machine-bun-policy", () => {
     expect(xdgShadowBunfigPath({})).toBeNull();
     expect(xdgShadowBunfigPath({ XDG_CONFIG_HOME: "/tmp/xdg" })).toBe("/tmp/xdg/.bunfig.toml");
     expect(xdgShadowBunfigPath({ XDG_CONFIG_HOME: "/tmp/xdg/" })).toBe("/tmp/xdg/.bunfig.toml");
+    expect(xdgShadowBunfigPath({ XDG_CONFIG_HOME: "/" })).toBe("/.bunfig.toml");
   });
 
   test("fails when $XDG_CONFIG_HOME/.bunfig.toml exists", async () => {
     const home = testTempDir("machine-bun-xdg-home-");
     const xdg = testTempDir("machine-bun-xdg-config-");
-    writeText(join(home, ".bunfig.toml"), MACHINE_BUNFIG);
-    makeDir(join(home, ".config/shell"), { recursive: true });
-    writeText(join(home, ".config/shell/path.sh"), "# path\n");
-    writeText(join(xdg, ".bunfig.toml"), 'linker = "hoisted"\n');
+    try {
+      writeText(join(home, ".bunfig.toml"), MACHINE_BUNFIG);
+      makeDir(join(home, ".config/shell"), { recursive: true });
+      writeText(join(home, ".config/shell/path.sh"), "# path\n");
+      writeText(join(xdg, ".bunfig.toml"), 'linker = "hoisted"\n');
 
-    const audit = await auditMachineBunPolicy({ HOME: home, XDG_CONFIG_HOME: xdg });
-    expect(audit.ok).toBe(false);
-    expect(machineCheckFailures(audit.checks).some((line) => line.includes("xdg.shadow"))).toBe(
-      true
-    );
+      const audit = await auditMachineBunPolicy({ HOME: home, XDG_CONFIG_HOME: xdg });
+      expect(audit.ok).toBe(false);
+      expect(machineCheckFailures(audit.checks).some((line) => line.includes("xdg.shadow"))).toBe(
+        true
+      );
+    } finally {
+      cleanupPath(home);
+      cleanupPath(xdg);
+    }
   });
 
   test("fails when ~/.bunfig.toml is a directory", async () => {
     const home = testTempDir("machine-bun-dir-");
-    makeDir(join(home, ".bunfig.toml"), { recursive: true });
-    const audit = await auditMachineBunPolicy({ HOME: home });
-    expect(audit.ok).toBe(false);
-    expect(audit.checks.find((c) => c.id === "bunfig")?.detail).toContain("directory");
+    try {
+      makeDir(join(home, ".bunfig.toml"), { recursive: true });
+      const audit = await auditMachineBunPolicy({ HOME: home });
+      expect(audit.ok).toBe(false);
+      expect(audit.checks.find((c) => c.id === "bunfig")?.detail).toContain("directory");
+    } finally {
+      cleanupPath(home);
+    }
   });
 
   test("fails on a dangling ~/.bunfig.toml symlink", async () => {
     const home = testTempDir("machine-bun-dangling-home-");
-    const { symlinkSync } = await import("node:fs");
-    symlinkSync(join(home, "missing.toml"), join(home, ".bunfig.toml"));
-    const audit = await auditMachineBunPolicy({ HOME: home });
-    expect(audit.applicable).toBe(true);
-    expect(audit.ok).toBe(false);
-    expect(machineCheckFailures(audit.checks).some((line) => line.includes("dangling"))).toBe(true);
+    try {
+      const { symlinkSync } = await import("node:fs");
+      symlinkSync(join(home, "missing.toml"), join(home, ".bunfig.toml"));
+      const audit = await auditMachineBunPolicy({ HOME: home });
+      expect(audit.applicable).toBe(true);
+      expect(audit.ok).toBe(false);
+      expect(machineCheckFailures(audit.checks).some((line) => line.includes("dangling"))).toBe(
+        true
+      );
+    } finally {
+      cleanupPath(home);
+    }
   });
 });

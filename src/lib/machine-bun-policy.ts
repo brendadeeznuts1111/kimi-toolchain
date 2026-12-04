@@ -78,7 +78,8 @@ function cacheDirIsAbsolute(raw: string | null | undefined, expanded: string | n
 export function xdgShadowBunfigPath(env: Record<string, string | undefined>): string | null {
   const xdg = env.XDG_CONFIG_HOME;
   if (!xdg || xdg.trim().length === 0) return null;
-  return join(xdg.replace(/\/+$/, ""), ".bunfig.toml");
+  // join() already collapses trailing separators and keeps a bare "/" root.
+  return join(xdg, ".bunfig.toml");
 }
 
 export async function auditMachineBunPolicy(
