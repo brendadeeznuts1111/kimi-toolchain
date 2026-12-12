@@ -6,7 +6,7 @@
   "scripts": {
     "postinstall": "bun run scripts/postinstall.ts",
     "start": "bun run src/index.ts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "bun check",
     "secrets": "bun run src/lib/secrets/access.ts"
   },
   "dependencies": {},

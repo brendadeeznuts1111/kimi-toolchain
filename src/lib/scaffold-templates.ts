@@ -51,7 +51,7 @@ export const REQUIRED_PACKAGE_SCRIPT_ENTRIES: Record<string, string> = {
   "check:fast": "bun run scripts/check.ts --fast",
   "check:dry-run": "bun run scripts/check.ts --dry-run",
   "docs:sync": "bun run scripts/readme-sync.ts --fix",
-  typecheck: "tsc --noEmit",
+  typecheck: "bun check",
   format: "oxfmt --write .",
   "format:check": "oxfmt --check -c .oxfmtrc.json .",
   "format:check:ci": "oxfmt --check --threads=4 -c .oxfmtrc.json .",

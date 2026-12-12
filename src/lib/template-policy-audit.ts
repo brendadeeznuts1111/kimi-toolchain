@@ -179,7 +179,7 @@ const REQUIRED_TSCONFIG: Record<string, unknown> = {
   strict: true,
   noEmit: true,
   moduleResolution: "bundler",
-  types: ["bun-types"],
+  types: ["bun"],
 };
 
 const BUN_CREATE_DIR = "templates/bun-create";
@@ -396,11 +396,11 @@ export async function auditTemplateTsconfigs(root: string): Promise<TemplatePoli
       const actual = opts[key];
       if (key === "types") {
         const types = Array.isArray(actual) ? actual : [];
-        if (!types.includes("bun-types")) {
+        if (!types.includes("bun")) {
           violations.push({
             file: relPath,
             field: "compilerOptions.types",
-            message: 'tsconfig must include "bun-types" in compilerOptions.types',
+            message: 'tsconfig must include "bun" in compilerOptions.types',
           });
         }
         continue;
@@ -548,7 +548,7 @@ export async function auditTemplateRegistry(root: string): Promise<TemplatePolic
       violations.push({
         file: relPath,
         field: "scripts.typecheck",
-        message: 'tsconfig present — add "typecheck": "tsc --noEmit"',
+        message: 'tsconfig present — add "typecheck": "bun check"',
       });
     }
   }

@@ -14,7 +14,7 @@
     "test:parallel": "bun test --parallel",
     "test:smoke": "bun test --timeout 60000",
     "dev": "bun run --watch src/bin/gate-doctor.ts --all",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "bun check"
   },
   "dependencies": {
     "kimi-toolchain": "file:../.."

@@ -20,12 +20,7 @@ interface ReadableStream<R = any> {
   [Symbol.asyncIterator](): AsyncIterator<R>;
 }
 
-/** Bun fetch() extensions beyond standard RequestInit. */
+/** Bun fetch() option not declared on `BunFetchRequestInit` in packages/bun-types. */
 interface BunFetchRequestInit extends RequestInit {
   keepalive?: boolean;
-  tls?: { minVersion?: number };
-  proxy?: string | { url: string; headers?: Record<string, string> };
-  unix?: string;
-  decompress?: boolean;
-  verbose?: boolean | "curl";
 }

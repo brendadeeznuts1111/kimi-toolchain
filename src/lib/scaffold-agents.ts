@@ -70,7 +70,7 @@ One-line description of what this does.
 \`\`\`bash
 bun run dev           # Dev server (auto-port)
 bun run test          # Tests (fail-fast)
-bun run typecheck     # tsc --noEmit
+bun run typecheck     # bun check
 bun run format        # oxfmt --write .
 bun run format:check  # oxfmt --check . (local)
 bun run lint          # oxlint

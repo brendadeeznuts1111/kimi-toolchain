@@ -4,7 +4,8 @@ import { dns } from "bun";
  * http-client.ts — Bun-native HTTP client with configurable TLS floor and fetch perf helpers.
  *
  * ## TLS
- * Pins minimum TLS via Bun.fetch `tls.minVersion` (OpenSSL version codes).
+ * Pins minimum TLS via Bun.fetch `tls.minVersion`, a version name from
+ * `packages/bun-types` (`"TLSv1"` … `"TLSv1.3"`).
  * Legacy equivalent: `https.Agent({ minVersion: "TLSv1.2" })`.
  *
  * ## Connection warmup
@@ -44,7 +45,7 @@ const TLS_CODE_MAP: Record<TlsVersion, number> = {
   "TLSv1.3": 0x0304,
 };
 
-/** Map TLS version label to Bun.fetch `tls.minVersion` OpenSSL code. */
+/** OpenSSL protocol code for a TLS version name. `Bun.TLSOptions.minVersion` takes the name, not this code. */
 export function tlsMinVersionCode(version: TlsVersion): number {
   return TLS_CODE_MAP[version];
 }
@@ -69,8 +70,8 @@ export interface HttpClientOptions {
   verbose?: boolean | "curl";
 }
 
-/** Bun.fetch TLS floor — runtime supports minVersion; types lag behind Bun docs. */
-export type HttpFetchTls = Bun.TLSOptions & { minVersion?: number };
+/** `Bun.TLSOptions` from oven-sh/bun `packages/bun-types/bun.d.ts`. `minVersion` is `"TLSv1"` … `"TLSv1.3"`. */
+export type HttpFetchTls = Bun.TLSOptions;
 
 /** Bun-specific proxy configuration. @see https://bun.com/docs/runtime/networking/fetch#proxying-requests */
 export interface ProxyConfig {
@@ -167,7 +168,7 @@ export function makeHttpClient(options: HttpClientOptions = {}) {
       const init = {
         ...rest,
         keepalive: keepalive ?? defaultKeepalive,
-        tls: { ...tls, minVersion: tlsMinVersionCode(minVersion) },
+        tls: { ...tls, minVersion },
         ...((proxy ?? options.proxy) ? { proxy: proxy ?? options.proxy } : {}),
         ...((unix ?? options.unix) ? { unix: unix ?? options.unix } : {}),
         ...(decompress !== undefined

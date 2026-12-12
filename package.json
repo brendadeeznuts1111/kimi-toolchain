@@ -236,7 +236,7 @@
     "lint:skills": "bun run scripts/lint-skill-coverage.ts",
     "lint:taxonomy-coverage": "bun run scripts/lint-taxonomy-coverage.ts",
     "lint:tochange": "bun run scripts/lint-tochange.ts",
-    "typecheck": "NODE_OPTIONS=--max-old-space-size=8192 tsc --noEmit",
+    "typecheck": "bun check --no-script",
     "sync": "bun run scripts/sync-to-desktop.ts",
     "sync:check": "bun run --sequential sync sync:verify sync:baseline-dry-run",
     "sync:manifest": "bun run scripts/sync-manifest.ts",
@@ -320,7 +320,7 @@
   },
   "devDependencies": {
     "@types/js-yaml": "4.0.9",
-    "bun-types": "file:../bun/packages/bun-types",
+    "@types/bun": "file:../bun/packages/bun-types",
     "oxfmt": "0.56.0",
     "oxlint": "1.71.0",
     "ts-morph": "25.0.1",

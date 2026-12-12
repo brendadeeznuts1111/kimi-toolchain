@@ -4,17 +4,6 @@
 export const TLS_VERSIONS = ["TLSv1", "TLSv1.1", "TLSv1.2", "TLSv1.3"] as const;
 export type TlsVersion = (typeof TLS_VERSIONS)[number];
 
-const TLS_CODE_MAP: Record<TlsVersion, number> = {
-  TLSv1: 0x0301,
-  "TLSv1.1": 0x0302,
-  "TLSv1.2": 0x0303,
-  "TLSv1.3": 0x0304,
-};
-
-function tlsMinVersionCode(version: TlsVersion): number {
-  return TLS_CODE_MAP[version];
-}
-
 export interface HttpProcessorConfig {
   minTls?: TlsVersion;
 }
@@ -33,7 +22,7 @@ export function createHttpProcessor(config: HttpProcessorConfig = {}) {
       const minVersion = minTls ?? defaultMinTls;
       const init = {
         ...rest,
-        tls: { ...tls, minVersion: tlsMinVersionCode(minVersion) },
+        tls: { ...tls, minVersion },
       } as BunFetchRequestInit;
       return fetch(url, init);
     },
