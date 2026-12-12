@@ -34,7 +34,7 @@ before they appear in an npm release:
 # tsconfig.json
 {
   "compilerOptions": {
-    "types": ["bun-types"]
+    "types": ["bun"]
   }
 }
 ```
@@ -42,7 +42,7 @@ before they appear in an npm release:
 ```toml
 # package.json (simplified)
 "devDependencies": {
-  "bun-types": "file:../bun/packages/bun-types"
+  "@types/bun": "file:../bun/packages/bun-types"
 }
 ```
 

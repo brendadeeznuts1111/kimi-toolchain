@@ -538,7 +538,7 @@ describe("ensureQualityTooling", () => {
     const log = (_step: string, msg: string) => logs.push(msg);
     await ensureQualityTooling(dir, false, log);
     const updated = await Bun.file(join(dir, "package.json")).json();
-    expect(updated.scripts.typecheck).toBe("tsc --noEmit");
+    expect(updated.scripts.typecheck).toBe("bun check");
     expect(updated.scripts.format).toBe("oxfmt --write .");
     expect(updated.scripts.lint).toBe(
       "oxlint src test scripts && bun run scripts/lint-banned-terms.ts"

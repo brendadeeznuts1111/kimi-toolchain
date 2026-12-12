@@ -46,7 +46,14 @@ const REQUIRED_INSTALL_FIELDS = [
   { key: "ignoreScripts", pattern: /ignoreScripts\s*=\s*false/ },
   { key: "frozenLockfile", pattern: /frozenLockfile\s*=\s*(?:true|false)/ },
   { key: "saveTextLockfile", pattern: /saveTextLockfile\s*=\s*true/ },
-  { key: "minimumReleaseAge", pattern: /minimumReleaseAge\s*=\s*259200/ },
+] as const;
+
+/** Machine ~/.bunfig.toml owns these. Templates must inherit, not restate. */
+const BANNED_MACHINE_INSTALL_FIELDS = [
+  { key: "linker", pattern: /^\s*linker\s*=/m },
+  { key: "globalStore", pattern: /^\s*globalStore\s*=/m },
+  { key: "minimumReleaseAge", pattern: /^\s*minimumReleaseAge\s*=/m },
+  { key: "minimumReleaseAgeExcludes", pattern: /^\s*minimumReleaseAgeExcludes\s*=/m },
 ] as const;
 
 const TEMPLATE_BANNED_TERMS: Array<{ pattern: RegExp; label: string }> = [
@@ -172,7 +179,7 @@ const REQUIRED_TSCONFIG: Record<string, unknown> = {
   strict: true,
   noEmit: true,
   moduleResolution: "bundler",
-  types: ["bun-types"],
+  types: ["bun"],
 };
 
 const BUN_CREATE_DIR = "templates/bun-create";
@@ -327,6 +334,15 @@ export async function auditTemplateInstallPolicy(root: string): Promise<Template
         });
       }
     }
+    for (const { key, pattern } of BANNED_MACHINE_INSTALL_FIELDS) {
+      if (pattern.test(installBlock)) {
+        violations.push({
+          file: relPath,
+          field: key,
+          message: `Do not restate machine [install].${key} — inherit from ~/.bunfig.toml`,
+        });
+      }
+    }
     if (/\[install\.cache\][\s\S]*?dir\s*=\s*"~/.test(text)) {
       violations.push({
         file: relPath,
@@ -334,6 +350,23 @@ export async function auditTemplateInstallPolicy(root: string): Promise<Template
         message:
           "Remove [install.cache].dir tilde path — Bun 1.4.0 creates literal ./~/.bun in project root; omit dir",
       });
+    }
+  }
+
+  const exampleGlob = new Bun.Glob("examples/**/bunfig.toml");
+  for (const path of exampleGlob.scanSync({ cwd: root, absolute: true, onlyFiles: true })) {
+    const text = await Bun.file(path).text();
+    const relPath = rel(root, path);
+    const installMatch = text.match(/\[install\][\s\S]*?(?=\n\[|$)/);
+    if (!installMatch) continue;
+    for (const { key, pattern } of BANNED_MACHINE_INSTALL_FIELDS) {
+      if (pattern.test(installMatch[0])) {
+        violations.push({
+          file: relPath,
+          field: key,
+          message: `Do not restate machine [install].${key} — inherit from ~/.bunfig.toml`,
+        });
+      }
     }
   }
 
@@ -363,11 +396,11 @@ export async function auditTemplateTsconfigs(root: string): Promise<TemplatePoli
       const actual = opts[key];
       if (key === "types") {
         const types = Array.isArray(actual) ? actual : [];
-        if (!types.includes("bun-types")) {
+        if (!types.includes("bun")) {
           violations.push({
             file: relPath,
             field: "compilerOptions.types",
-            message: 'tsconfig must include "bun-types" in compilerOptions.types',
+            message: 'tsconfig must include "bun" in compilerOptions.types',
           });
         }
         continue;
@@ -515,7 +548,7 @@ export async function auditTemplateRegistry(root: string): Promise<TemplatePolic
       violations.push({
         file: relPath,
         field: "scripts.typecheck",
-        message: 'tsconfig present — add "typecheck": "tsc --noEmit"',
+        message: 'tsconfig present — add "typecheck": "bun check"',
       });
     }
   }

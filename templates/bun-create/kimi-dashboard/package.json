@@ -10,7 +10,7 @@
     "test": "bun test",
     "test:changed": "bun test --changed",
     "test:parallel": "bun test --parallel",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "bun check",
     "artifact:save": "bun run src/bin/save-artifacts.ts",
     "artifact:list": "ls -1 var/artifacts 2>/dev/null || echo 'No artifacts yet. Run artifact:save first.'"
   },

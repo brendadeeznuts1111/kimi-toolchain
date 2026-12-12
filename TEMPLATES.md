@@ -236,14 +236,14 @@ TypeScript uses **`bun-types`** from [oven-sh/bun `packages/bun-types`](https://
 
 ```json
 "devDependencies": {
-  "bun-types": "file:../bun/packages/bun-types"
+  "@types/bun": "file:../bun/packages/bun-types"
 },
 "kimi": {
   "bunTypesCommit": "ed700c207ab7e20eaaf17e9f60fa54407d016bc9"
 }
 ```
 
-`tsconfig.json` → `"types": ["bun-types"]`.
+`tsconfig.json` → `"types": ["bun"]`.
 
 ## .env.example Template
 
